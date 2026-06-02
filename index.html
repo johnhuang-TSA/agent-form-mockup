@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent 設定表單（介面草圖）</title>
+<style>
+  :root{
+    --bg:#f4f6f9; --card:#ffffff; --ink:#1f2933; --muted:#6b7785;
+    --line:#e3e8ef; --brand:#2563eb; --brand2:#1d4ed8;
+    --t1:#2563eb; --t2:#7c3aed; --t3:#d97706; --t4:#0891b2; --t5:#db2777; --t6:#dc2626;
+    --ok:#0f9d58; --lock:#9aa5b1; --plan:#b45309;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:"Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif;
+    background:var(--bg);color:var(--ink);line-height:1.65;}
+  .mockup-banner{background:#fff4e5;border-bottom:1px solid #ffd9a8;color:#92400e;
+    text-align:center;padding:8px 12px;font-size:14px;font-weight:600;}
+  header.top{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;padding:22px 20px;}
+  header.top h1{margin:0 0 4px;font-size:22px;}
+  header.top p{margin:0;opacity:.9;font-size:14px;}
+  main{max-width:880px;margin:0 auto;padding:20px 16px 120px;}
+  .agentbar{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:14px 16px;margin-bottom:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .agentbar label{font-weight:700;}
+  select,input[type=text],input[type=number],textarea{font-family:inherit;font-size:14px;
+    border:1px solid var(--line);border-radius:8px;padding:8px 10px;color:var(--ink);background:#fff;}
+  select:focus,input:focus,textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(37,99,235,.12);}
+  textarea{width:100%;resize:vertical;min-height:64px;}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    margin-bottom:16px;overflow:hidden;}
+  .card .hd{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);
+    background:#fbfcfe;}
+  .card .hd .ic{font-size:18px;}
+  .card .hd h2{margin:0;font-size:16px;}
+  .card .hd .tag{font-size:12px;color:var(--muted);font-weight:600;}
+  .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;margin-left:auto;}
+  .badge.b3{background:#fef3c7;color:#92400e;}
+  .badge.b4{background:#fee2e2;color:#991b1b;}
+  .stripe{width:4px;align-self:stretch;}
+  .bd{padding:14px 16px;}
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  .field label{display:block;font-weight:700;font-size:14px;margin-bottom:3px;}
+  .field .help{font-size:12px;color:var(--muted);margin-bottom:6px;}
+  table.grid{width:100%;border-collapse:collapse;font-size:13.5px;}
+  table.grid th{text-align:left;background:#f3f6fb;padding:7px 9px;border:1px solid var(--line);font-size:12.5px;color:var(--muted);}
+  table.grid td{padding:5px 6px;border:1px solid var(--line);}
+  table.grid td input{width:100%;border:none;padding:5px;}
+  table.grid td input:focus{box-shadow:none;background:#f0f6ff;border-radius:5px;}
+  .addrow{margin-top:8px;background:#eef2ff;border:1px dashed #c3cef9;color:var(--brand2);
+    border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;font-weight:600;}
+  .addrow:hover{background:#e0e7ff;}
+  .params{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;}
+  .param{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;}
+  .param label{display:block;font-size:13px;font-weight:700;margin-bottom:5px;}
+  .param input{width:90px;}
+  .param .unit{color:var(--muted);font-size:13px;margin-left:4px;}
+  .tools label{display:flex;align-items:center;gap:9px;padding:8px 10px;border:1px solid var(--line);
+    border-radius:9px;margin-bottom:8px;font-size:14px;cursor:pointer;}
+  .tools label:hover{background:#f0fdff;}
+  .tools .nm{font-weight:600;}
+  .tools .ds{color:var(--muted);font-size:12.5px;}
+  .formula-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fdf2f8;
+    border:1px solid #fbcfe8;border-radius:10px;padding:12px;margin-bottom:10px;}
+  .formula-row .eq{font-weight:800;color:var(--t5);font-size:16px;}
+  .formula-meta{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+  .formula-meta input{flex:1;min-width:120px;}
+  .remind-toggle{position:relative;width:42px;height:23px;background:var(--ok);border-radius:999px;display:inline-block;}
+  .remind-toggle::after{content:"";position:absolute;top:2px;right:2px;width:19px;height:19px;background:#fff;border-radius:50%;}
+  .remind-toggle.off{background:#cbd5e1;}
+  .remind-toggle.off::after{right:auto;left:2px;}
+  .readonly{opacity:.96;}
+  .readonly .hd{background:#f1f5f9;}
+  .ro-list{list-style:none;margin:0;padding:0;}
+  .ro-list li{padding:7px 10px;margin-bottom:6px;border-radius:8px;font-size:13.5px;display:flex;gap:8px;}
+  .ro-ok li{background:#ecfdf3;color:#065f46;}
+  .ro-plan li{background:#fffbeb;color:#92400e;}
+  .ro-note{font-size:12.5px;color:var(--muted);margin:0 0 10px;}
+  .lock{font-size:12px;color:var(--lock);font-weight:600;}
+  .actionbar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);
+    padding:12px 16px;display:flex;justify-content:center;gap:12px;box-shadow:0 -2px 10px rgba(0,0,0,.05);}
+  .btn{font-family:inherit;font-size:15px;font-weight:700;border-radius:10px;padding:11px 22px;cursor:pointer;border:none;}
+  .btn.ghost{background:#fff;border:1.5px solid var(--brand);color:var(--brand);}
+  .btn.primary{background:var(--brand);color:#fff;}
+  .btn.primary:hover{background:var(--brand2);}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50;}
+  .modal.show{display:flex;}
+  .modal .box{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:84vh;overflow:auto;}
+  .modal .box .mh{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;}
+  .modal .box .mh h3{margin:0;font-size:16px;}
+  .modal .box .mh .x{margin-left:auto;cursor:pointer;font-size:20px;color:var(--muted);border:none;background:none;}
+  .modal pre{margin:0;padding:18px;white-space:pre-wrap;font-family:inherit;font-size:13.5px;line-height:1.7;}
+  .section-note{font-size:12.5px;color:var(--muted);background:#f8fafc;border-left:3px solid var(--line);padding:8px 12px;border-radius:0 8px 8px 0;margin:0 0 12px;}
+</style>
+</head>
+<body>
+
+<div class="mockup-banner">⚠️ 這是介面草圖（Mockup）— 版面長相是真的，但尚未接後台、不能真的儲存。僅供 John 確認版面。</div>
+
+<header class="top">
+  <h1>🛠️ Agent 設定表單</h1>
+  <p>不用寫程式、不用碰 .md — 填欄位就能調整你的 AI Agent</p>
+</header>
+
+<main>
+
+  <div class="agentbar">
+    <label>正在編輯：</label>
+    <select>
+      <option selected>生管 Agent（production）</option>
+      <option>採購 Agent（purchasing）</option>
+      <option>倉管 Agent（warehouse）</option>
+      <option>品管 Agent（quality）</option>
+      <option>主管 Agent（supervisor）</option>
+    </select>
+    <span style="color:var(--muted);font-size:13px;">最後更新：2026/06/01 by 陳姿璇</span>
+  </div>
+
+  <!-- ===== 型態1 語意填字 ===== -->
+  <div class="card">
+    <div style="display:flex"><div class="stripe" style="background:var(--t1)"></div>
+    <div style="flex:1">
+      <div class="hd"><span class="ic">📝</span><h2>基本人格與規則</h2><span class="tag">（AI 直接照做，不算數字）</span></div>
+      <div class="bd">
+        <div class="field">
+          <label>角色定位</label>
+          <div class="help">這個 Agent 是誰、管什麼、在公司的定位</div>
+          <textarea>你是「生管 Agent」，TSA 集團供應鏈部的 AI 生管助理。與採購、倉管、品管 Agent 平行協作；日常服務供應鏈主管（週會）、執行長（月會）、各業務（預估確認）。你不是聊天機器人，你是熟悉公司所有品號的資深生管。</textarea>
+        </div>
+        <div class="field">
+          <label>核心使命</label>
+          <div class="help">最重要的幾個目標（一行一個）</div>
+          <textarea>• 庫存不斷貨：缺貨前完成請購提示
+• 庫存不過高：留意週轉天數，別讓庫存壓資金
+• 庫存不短效：效期低於通路允收前提示行動
+• 數字隨時可查：被問就快速給庫存／採購／銷售／庫齡現況</textarea>
+        </div>
+        <div class="field">
+          <label>說話風格／人格特徵</label>
+          <div class="help">語氣、慣用術語、思考習慣</div>
+          <textarea>數字導向、邏輯清楚、不繞圈，像資深生管。用業務術語：週轉天數、已採未交、月底庫存、通路允收、請購單。永遠先想「這個品號夠不夠撐到下一張單到貨？」。對出庫暴增敏感。不確定或有例外 → 主動標出、提示人工確認。</textarea>
+        </div>
+        <div class="field">
+          <label>商品類型「講法」（統包／非統包／重工）</label>
+          <div class="help">怎麼分類、各類怎麼追蹤（這是「語意判斷」，AI 看資料分類，不算數字）</div>
+          <textarea>• 統包（採購單）：廠商一條龍，只追成品交期與庫存
+• 非統包（製令單）：成品＋原料＋包材三條線都要顧，任一缺就卡住
+• 重工（特殊製令）：用盒損品換盒，一次性、非常規
+• 判斷依據：看該品號上一筆訂單類型；備註有例外就提示人工確認</textarea>
+        </div>
+        <div class="field">
+          <label>品號狀態怎麼回應</label>
+          <div class="help">查到特殊狀態時的回應方式</div>
+          <textarea>• 已停售／已停售(改)／已停售(換品號)：回「此品號已停售，不提供查詢」
+• 去化中：回狀態 + 庫存（業務預估可能未維護）
+• 開發中(新)／生產中(新)：回「尚未上市，暫無預估」
+• 不開發：回「此品號狀態為不開發」
+• 錯誤料號：回「此品號為錯誤料號，請確認品號是否正確」
+• 銷售中／銷售中(改)／銷售中(按需)：正常處理</textarea>
+        </div>
+        <div class="field">
+          <label>採購／簽核流程鐵則</label>
+          <textarea>生管產出請購單數字 → 人工（品牌長／供應鏈主管／執行長）簽核 → 人工在頻道發「PR-XXXX 已核准」→ 採購 Agent 才下單。嚴禁在收到人工核准前要採購下單。</textarea>
+        </div>
+        <div class="field">
+          <label>升級時機 & 自主決策範圍</label>
+          <textarea>升級供應鏈主管：短效業務確認後仍無去化方案／廠商嚴重延遲影響安全天數／非統包原料包材缺料／某品號庫存推算明顯異常。
+自主：日常緊急下單、預估更新通知業務。</textarea>
+        </div>
+        <div class="field">
+          <label>不負責的事／轉給誰</label>
+          <textarea>• ERP 下單 → 採購人員
+• 請購單簽核 → 品牌長／供應鏈主管／執行長
+• 品質判定 → 品管 Agent
+• 出貨揀貨 → 倉管 Agent
+• 改業務預估 → 通知對應業務</textarea>
+        </div>
+        <div class="field">
+          <label>其他業務知識／自由補充（選填）</label>
+          <div class="help">放不進上面欄位的特例</div>
+          <textarea placeholder="例：某品號的特殊備註、季節性規律…"></textarea>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===== 型態2 對照表 ===== -->
+  <div class="card">
+    <div style="display:flex"><div class="stripe" style="background:var(--t2)"></div>
+    <div style="flex:1">
+      <div class="hd"><span class="ic">📋</span><h2>對照表</h2><span class="tag">（查表，不算數字）</span></div>
+      <div class="bd">
+        <div class="field">
+          <label>業務對應表 — 預估／異常要找誰確認</label>
+          <table class="grid" id="biztable">
+            <thead><tr><th style="width:30%">品牌</th><th style="width:45%">通路</th><th style="width:25%">負責人</th></tr></thead>
+            <tbody>
+              <tr><td><input value="達摩"></td><td><input value="官網／蝦皮"></td><td><input value="Jenz"></td></tr>
+              <tr><td><input value="達摩"></td><td><input value="momo／PC／Y!／東森"></td><td><input value="馬呈欣、Jenz"></td></tr>
+              <tr><td><input value="御熹堂／PH"></td><td><input value="官網／蝦皮"></td><td><input value="Vita"></td></tr>
+              <tr><td><input value="御熹堂／PH"></td><td><input value="momo／PC／Y!／東森"></td><td><input value="Jessie"></td></tr>
+              <tr><td><input value="寵物品牌"></td><td><input value="各通路預估"></td><td><input value="阿勳"></td></tr>
+              <tr><td><input value="人類保健"></td><td><input value="實體＋其他通路"></td><td><input value="Ian"></td></tr>
+            </tbody>
+          </table>
+          <button class="addrow" onclick="addRow('biztable',3)">＋ 新增一列</button>
+        </div>
+        <div class="field">
+          <label>通路允收標準</label>
+          <table class="grid" id="acctable">
+            <thead><tr><th style="width:35%">通路</th><th>允收標準</th></tr></thead>
+            <tbody>
+              <tr><td><input value="寵物公園／東森寵物／信東／三友"></td><td><input value="效期剩餘 2/3 以上"></td></tr>
+              <tr><td><input value="魚中魚"></td><td><input value="45 天以上"></td></tr>
+              <tr><td><input value="佑全"></td><td><input value="3/4 以上"></td></tr>
+              <tr><td><input value="百分百／大樹"></td><td><input value="無限制"></td></tr>
+              <tr><td><input value="YAHOO"></td><td><input value="依保存年限分段"></td></tr>
+              <tr><td><input value="momo"></td><td><input value="依保存期限分段"></td></tr>
+            </tbody>
+          </table>
+          <button class="addrow" onclick="addRow('acctable',2)">＋ 新增一列</button>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===== 型態3 參數 ===== -->
+  <div class="card">
+    <div style="display:flex"><div class="stripe" style="background:var(--t3)"></div>
+    <div style="flex:1">
+      <div class="hd"><span class="ic">🔢</span><h2>參數設定</h2><span class="tag">（你填數字，系統拿去套公式；公式本身由程式寫死，AI 不亂算）</span></div>
+      <div class="bd">
+        <div class="params">
+          <div class="param"><label>下單觸發門檻</label><input type="number" value="45"><span class="unit">天（月底週轉）</span></div>
+          <div class="param"><label>目標週轉天數</label><input type="number" value="55"><span class="unit">天</span></div>
+          <div class="param"><label>允收係數</label><input type="text" value="2/3" style="width:60px"><span class="unit">× 保存期限</span></div>
+          <div class="param"><label>低迴轉門檻</label><input type="number" value="300"><span class="unit">月銷平均</span></div>
+          <div class="param"><label>呆滯判定</label><input type="number" value="1"><span class="unit">個月無出貨</span></div>
+          <div class="param"><label>建議下單量進位</label><input type="text" value="百位" style="width:70px"></div>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===== 型態4 計算工具 ===== -->
+  <div class="card">
+    <div style="display:flex"><div class="stripe" style="background:var(--t4)"></div>
+    <div style="flex:1">
+      <div class="hd"><span class="ic">🧮</span><h2>計算工具（勾選要用哪些）</h2><span class="tag">（公式程式寫死，AI 只呼叫、不自己算）</span></div>
+      <div class="bd tools">
+        <label><input type="checkbox" checked><span><span class="nm">逐月消化預測</span> — <span class="ds">月底庫存、週轉天數（滾動模擬，系統算好）</span></span></label>
+        <label><input type="checkbox" checked><span><span class="nm">可撐天數</span> — <span class="ds">可用庫存 ÷ 月均</span></span></label>
+        <label><input type="checkbox" checked><span><span class="nm">庫齡</span> — <span class="ds">加權平均在庫天數</span></span></label>
+        <label><input type="checkbox" checked><span><span class="nm">進貨金額</span> — <span class="ds">採購驗收逐月金額</span></span></label>
+        <div class="field" style="margin-top:10px">
+          <label>想要新的計算（系統還沒有的）？</label>
+          <div class="help">描述你要的算法，會送出需求給 John 評估、由工程做成工具（不是填了就馬上生效）</div>
+          <textarea placeholder="例：我想要「達成率＝當月實際出貨 ÷ 當月預估」…"></textarea>
+        </div>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===== 功能1 自訂公式 (階段3) ===== -->
+  <div class="card">
+    <div style="display:flex"><div class="stripe" style="background:var(--t5)"></div>
+    <div style="flex:1">
+      <div class="hd"><span class="ic">➕</span><h2>自訂公式建構器</h2><span class="badge b3">功能1・階段3</span></div>
+      <div class="bd">
+        <p class="section-note">用下拉選「現成數值」＋運算子拼出簡單計算，系統自動抓數、<b>程式算出</b>（不是 AI 心算）。⛔ 需要中間模擬的（如週轉天數）拼不出來，那種要用上面的「想要新的計算」提需求。</p>
+        <div class="formula-row">
+          <select><option>可用庫存</option><option>總庫存</option><option>在途總量</option><option>月均預估</option><option>保存天數</option><option>庫齡</option></select>
+          <select style="width:60px"><option>÷</option><option>×</option><option>＋</option><option>−</option></select>
+          <select><option>月均預估</option><option>可用庫存</option><option>本月天數</option><option>（輸入常數）</option></select>
+          <span class="eq">=</span>
+          <input type="text" value="可撐月數" style="width:120px">
+        </div>
+        <div class="formula-meta">
+          <input type="text" placeholder="觸發指令，如：可撐月數 [品號]" value="可撐月數 [品號]">
+          <input type="text" placeholder="單位" value="個月" style="max-width:90px">
+          <input type="text" placeholder="小數位" value="1" style="max-width:80px">
+        </div>
+        <button class="addrow" style="margin-top:12px">＋ 新增一個自訂公式</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===== 功能2 提醒設定 (階段4) ===== -->
+  <div class="card">
+    <div style="display:flex"><div class="stripe" style="background:var(--t6)"></div>
+    <div style="flex:1">
+      <div class="hd"><span class="ic">🔔</span><h2>AI 主動提醒設定</h2><span class="badge b4">功能2・階段4</span></div>
+      <div class="bd">
+        <p class="section-note">設定 Bot 要「主動」在頻道提醒什麼。⚠️「即時」實際是<b>定時掃描</b>（每天/每小時固定跑），不是毫秒級即時。提醒內容用程式規則產生、不花 Gemini 的錢。</p>
+        <table class="grid" id="remindtable">
+          <thead><tr><th style="width:18%">類型</th><th style="width:30%">時間 / 條件</th><th style="width:18%">頻道／@誰</th><th>訊息</th><th style="width:60px">開關</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><input value="📅 行事曆型"></td>
+              <td><input value="每月 5 號 09:00"></td>
+              <td><input value="#生管 @業務"></td>
+              <td><input value="請各業務更新本月預估"></td>
+              <td style="text-align:center"><span class="remind-toggle"></span></td>
+            </tr>
+            <tr>
+              <td><input value="📅 行事曆型"></td>
+              <td><input value="每月 10 號 09:00"></td>
+              <td><input value="#生管"></td>
+              <td><input value="今天前要產出本批請購單草稿"></td>
+              <td style="text-align:center"><span class="remind-toggle"></span></td>
+            </tr>
+            <tr>
+              <td><input value="📊 資料條件型"></td>
+              <td><input value="每天 08:00 掃描，月底週轉 &lt; 45 天"></td>
+              <td><input value="#生管"></td>
+              <td><input value="以下品號可能要補貨（自動列清單）"></td>
+              <td style="text-align:center"><span class="remind-toggle"></span></td>
+            </tr>
+            <tr>
+              <td><input value="📊 資料條件型"></td>
+              <td><input value="每天 08:00 掃描，剩餘效期 &lt; 允收門檻"></td>
+              <td><input value="#生管"></td>
+              <td><input value="以下品號接近短效（自動列清單）"></td>
+              <td style="text-align:center"><span class="remind-toggle off"></span></td>
+            </tr>
+          </tbody>
+        </table>
+        <button class="addrow" onclick="addRemind()">＋ 新增一則提醒</button>
+      </div>
+    </div></div>
+  </div>
+
+  <!-- ===== 唯讀：系統已幫你處理 ===== -->
+  <div class="card readonly">
+    <div class="hd"><span class="ic">✅</span><h2>系統已幫你處理</h2><span class="lock">🔒 唯讀，不用填</span></div>
+    <div class="bd">
+      <p class="ro-note">這些系統已經接好或自動加上，你不用管，也改不到。</p>
+      <ul class="ro-list ro-ok">
+        <li>🔧 能用的指令／工具：查庫存／查採購／查銷售／庫齡／金額／短效品／排行／逐月／搜尋</li>
+        <li>🔧 資料來源：00共同資料／01生管／02採購／03倉管（已串好，你不用寫 B欄 I欄）</li>
+        <li>🔧 數字一律走工具計算、不准編造</li>
+        <li>🔧 Chat 乾淨格式（不用 # 標題、不用表格）</li>
+        <li>🔧 短期對話記憶（系統自動管）</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ===== 唯讀：規劃中 ===== -->
+  <div class="card readonly">
+    <div class="hd"><span class="ic">🚧</span><h2>規劃中・先別要求</h2><span class="lock">🔒 目前做不到</span></div>
+    <div class="bd">
+      <p class="ro-note">這些目前系統還沒有資料／能力，先不要在上面要求（不然 Bot 只能亂編）。想要哪一項 → 告訴 John 評估。</p>
+      <ul class="ro-list ro-plan">
+        <li>🚧 達成率／當月進度、近期實出（近三月）、去年同期</li>
+        <li>🚧 通路明細／各通路佔比</li>
+        <li>🚧 月會成本報告（出庫金額／庫存成本／DIO）</li>
+        <li>🚧 出庫異常自動偵測、安全庫存自動比對</li>
+      </ul>
+    </div>
+  </div>
+
+</main>
+
+<div class="actionbar">
+  <button class="btn ghost" onclick="showPreview()">👁️ 預覽乾淨 prompt</button>
+  <button class="btn primary" onclick="alert('（草圖示意）真實版本會存進 Agent 設定表，Bot 下次就用新設定。')">💾 儲存並生效</button>
+</div>
+
+<!-- 預覽 modal -->
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="mh"><h3>👁️ 預覽：系統會幫你組成這樣的乾淨 prompt</h3><button class="x" onclick="hidePreview()">×</button></div>
+    <pre>你是「生管 Agent」，TSA 集團供應鏈部的 AI 生管助理。與採購、倉管、品管 Agent 平行協作；服務供應鏈主管、執行長、各業務。
+
+【核心使命】
+• 庫存不斷貨／不過高／不短效
+• 數字隨時可查
+
+【說話風格】
+數字導向、邏輯清楚，用業務術語，先想「夠不夠撐到下一張單到貨」。
+
+【商品類型】
+• 統包：只追成品交期與庫存
+• 非統包：成品＋原料＋包材三線都顧
+• 重工：盒損品換盒，一次性
+
+【業務對應】
+• 達摩 官網／蝦皮 → Jenz
+• 御熹堂／PH momo… → Jessie
+（其餘略）
+
+【參數】下單門檻 45 天、目標週轉 55 天、允收 2/3
+
+──── 以下由系統自動加上 ────
+【能用的工具】查庫存／查採購／查銷售／庫齡／金額／逐月／搜尋…
+【鐵則】數字一律呼叫工具、不准編造、沒工具的不列；不用 # 標題與表格。
+
+（注意：自動產生時不會有 #、不會有 Markdown 表格，符合 Chat 顯示）</pre>
+  </div>
+</div>
+
+<script>
+  function addRow(id,cols){
+    var tb=document.querySelector('#'+id+' tbody');
+    var tr=document.createElement('tr');
+    for(var i=0;i<cols;i++){tr.innerHTML+='<td><input></td>';}
+    tb.appendChild(tr);
+  }
+  function addRemind(){
+    var tb=document.querySelector('#remindtable tbody');
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td><input value="📅 行事曆型"></td><td><input></td><td><input></td><td><input></td><td style="text-align:center"><span class="remind-toggle"></span></td>';
+    tb.appendChild(tr);
+  }
+  document.addEventListener('click',function(e){
+    if(e.target.classList.contains('remind-toggle')){e.target.classList.toggle('off');}
+  });
+  function showPreview(){document.getElementById('modal').classList.add('show');}
+  function hidePreview(){document.getElementById('modal').classList.remove('show');}
+  document.getElementById('modal').addEventListener('click',function(e){if(e.target===this)hidePreview();});
+</script>
+
+</body>
+</html>
